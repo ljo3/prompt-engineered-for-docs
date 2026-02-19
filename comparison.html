@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Comparison — csv_to_json.py</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin: 0;
+      padding: 1.5rem;
+      background: #f5f5f5;
+      color: #222;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.4rem;
+      color: #333;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .col {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .version-heading {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #C4622D;
+      border-bottom: 2px solid #C4622D;
+      padding-bottom: 0.4rem;
+    }
+    .score-card {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .score-big {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #C4622D;
+      line-height: 1;
+    }
+    .score-denom {
+      font-size: 1rem;
+      color: #888;
+    }
+    .score-table {
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      flex: 1;
+    }
+    .score-table td { padding: 1px 6px; }
+    .score-val { font-weight: bold; text-align: right; }
+    .section-label {
+      margin: 0.25rem 0 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #888;
+    }
+    .doc-output {
+      background: #f9f9f9;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      padding: 0.75rem;
+      overflow: auto;
+      max-height: 480px;
+      font-size: 0.88rem;
+    }
+    .doc-output h1, .doc-output h2, .doc-output h3, .doc-output h4 {
+      color: #C4622D;
+      font-weight: bold;
+      margin: 0.75rem 0 0.25rem;
+    }
+    .doc-output h1 { font-size: 1.15rem; }
+    .doc-output h2 { font-size: 1.05rem; }
+    .doc-output h3 { font-size: 0.95rem; }
+    .doc-output pre {
+      margin: 0.5rem 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #f0f0f0;
+      padding: 0.5rem;
+      border-radius: 3px;
+    }
+    .doc-output table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+    .doc-output th, .doc-output td {
+      border: 1px solid #ddd;
+      padding: 4px 8px;
+      text-align: left;
+    }
+    .doc-output th { background: #f5f5f5; font-weight: bold; }
+    .critic-output {
+      font-size: 0.88rem;
+      border-top: 1px solid #eee;
+      padding-top: 0.5rem;
+    }
+    .critic-output h3 {
+      margin: 0.75rem 0 0.25rem;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #555;
+    }
+    .critic-output p { margin: 0 0 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Prompt comparison &mdash; <code>csv_to_json.py</code></h1>
+  <div class="grid">
+    <div class="col">
+      <h2 class="version-heading">V1</h2>
+      
+      <div class="score-card">
+        <div class="score-big">6<span class="score-denom">/10</span></div>
+        <table class="score-table">
+          <tr><td>Completeness</td><td class="score-val">6/10</td></tr>
+          <tr><td>Accuracy</td>    <td class="score-val">10/10</td></tr>
+          <tr><td>Navigability</td><td class="score-val">3/10</td></tr>
+        </table>
+      </div>
+      <h3 class="section-label">Documentation</h3>
+      <div class="doc-output"><p>Here is the documentation for the provided Python code:</p>
+<pre><code class="language-python">&quot;&quot;&quot;Convert a CSV file to a JSON file.&quot;&quot;&quot;
+
+import csv
+import json
+from pathlib import Path
+
+
+def csv_to_json(
+    csv_path: str | Path,
+    json_path: str | Path | None = None,
+    indent: int = 2,
+) -&gt; Path:
+    &quot;&quot;&quot;Read a CSV file and write its contents to a JSON file.
+
+    Each row in the CSV becomes an object in a top-level JSON array, with
+    column headers used as keys.
+
+    Args:
+        csv_path: Path to the source CSV file.
+        json_path: Destination path for the output JSON file. Defaults to the
+            same location as `csv_path` with a ``.json`` extension.
+        indent: Number of spaces used to indent the JSON output.
+
+    Returns:
+        The resolved path to the written JSON file.
+
+    Raises:
+        FileNotFoundError: If `csv_path` does not exist.
+    &quot;&quot;&quot;
+    # Convert the `csv_path` to a `Path` object
+    csv_path = Path(csv_path)
+
+    # Raise a `FileNotFoundError` if the CSV file does not exist
+    if not csv_path.exists():
+        raise FileNotFoundError(f&quot;CSV file not found: {csv_path}&quot;)
+
+    # Set the `json_path` to the same location as `csv_path` with a `.json` extension
+    # if no `json_path` is provided
+    if json_path is None:
+        json_path = csv_path.with_suffix(&quot;.json&quot;)
+    json_path = Path(json_path)
+
+    # Read the CSV file and convert each row to a dictionary
+    with csv_path.open(newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+        rows = list(csv.DictReader(f))
+
+    # Write the list of dictionaries to the JSON file with the specified indent
+    json_path.write_text(json.dumps(rows, indent=indent), encoding=&quot;utf-8&quot;)
+
+    # Return the resolved path to the written JSON file
+    return json_path.resolve()
+</code></pre>
+<p>This function, <code>csv_to_json</code>, takes a path to a CSV file (<code>csv_path</code>) and an optional path to the destination JSON file (<code>json_path</code>). If <code>json_path</code> is not provided, the function will create a new JSON file with the same name as the CSV file but with a <code>.json</code> extension in the same directory.</p>
+<p>The function reads the CSV file, converts each row to a dictionary using the <code>csv.DictReader</code>, and then writes the list of dictionaries to the JSON file using the <code>json.dumps</code> function with the specified <code>indent</code> (default is 2 spaces).</p>
+<p>If the CSV file does not exist, the function will raise a <code>FileNotFoundError</code>.</p>
+<p>The function returns the resolved path to the written JSON file.</p></div>
+      <h3 class="section-label">Critic</h3>
+      
+      <div class="critic-output">
+        <h3>Improvements</h3>
+        <p>1. The documentation reproduces the source code with inline comments instead of providing separate, user-focused documentation. The prompt requested documentation FOR the code, not documentation OF the code with comments added. 2. Missing a runnable code example demonstrating how to use the function. At least one example showing the function call with typical inputs and the expected output structure is required. 3. The documentation does not mention what happens when the CSV file is empty or has no headers — an important edge case that affects the resulting JSON structure. 4. No mention of potential issues when the output JSON file path already exists (it will be overwritten silently). 5. The documentation does not clarify that csv.DictReader requires the CSV to have a header row; files without headers will not work as expected. 6. Missing information about character encoding assumptions and potential issues with non-UTF-8 CSV files. 7. The prose explanation after the code block is redundant with the docstring and does not add new information. 8. No discussion of memory implications when the CSV file is very large (the entire file is loaded into memory as a list). 9. The documentation format mixes inline comments with external prose rather than following a clean separation between reference documentation and usage guide. 10. Missing type information in the prose description (e.g., stating that csv_path accepts str or Path objects).</p>
+        <h3>Completeness</h3>
+        <p>The documentation covers the single public function and its three parameters with types and descriptions. The return type and value are documented. One exception (FileNotFoundError) is listed. However, the documentation completely lacks a code example, which is a critical requirement. It also fails to note important edge cases such as empty CSV files, files without headers, file overwrite behavior, encoding issues, and memory considerations for large files. The completeness score reflects the missing example and edge case documentation.</p>
+        <h3>Accuracy</h3>
+        <p>All technical statements in the documentation are correct relative to the source code. The function does convert CSV to JSON as described, parameters work as documented, the FileNotFoundError is raised when the file doesn't exist, and the return value is accurate. The inline comments accurately describe what each code block does. No inaccuracies were identified.</p>
+        <h3>Navigability</h3>
+        <p>The documentation structure is poor for navigation. It presents the entire source code with inline comments first, followed by redundant prose. A reader seeking quick reference must wade through implementation details. There are no clear sections separating reference documentation from usage examples or guides. No headings organize the content. The most important information (how to use the function) is buried in prose at the bottom rather than presented upfront. A proper structure would separate API reference, usage examples, and implementation notes into distinct, scannable sections.</p>
+        <h3>Overall feedback</h3>
+        <p>The documentation accurately describes the function's behavior but fails to meet documentation standards in critical ways. It reproduces source code with comments rather than providing clean, separate documentation. Most critically, it lacks any runnable code example, which is essential for users to understand how to call the function. The structure forces readers to parse implementation details before understanding usage. Important edge cases around CSV headers, empty files, file overwrites, and memory usage are not mentioned. While technically accurate, the documentation does not serve users effectively.</p>
+      </div>
+    </div>
+    <div class="col">
+      <h2 class="version-heading">V2</h2>
+      
+      <div class="score-card">
+        <div class="score-big">8<span class="score-denom">/10</span></div>
+        <table class="score-table">
+          <tr><td>Completeness</td><td class="score-val">8/10</td></tr>
+          <tr><td>Accuracy</td>    <td class="score-val">7/10</td></tr>
+          <tr><td>Navigability</td><td class="score-val">8/10</td></tr>
+        </table>
+      </div>
+      <h3 class="section-label">Documentation</h3>
+      <div class="doc-output"><h1>Overview</h1>
+<p>The provided code defines a function <code>csv_to_json</code> that reads a CSV file and writes its contents to a JSON file. Each row in the CSV becomes an object in a top-level JSON array, with the column headers used as keys.</p>
+<h1>Usage</h1>
+<p>To use the <code>csv_to_json</code> function, you can import it and call it with the appropriate arguments:</p>
+<pre><code class="language-python">from csv_to_json import csv_to_json
+
+csv_to_json(&quot;path/to/input.csv&quot;, &quot;path/to/output.json&quot;, indent=4)
+</code></pre>
+<h1>Parameters</h1>
+<ul>
+<li><code>csv_path</code> (str | Path): Path to the source CSV file.</li>
+<li><code>json_path</code> (str | Path | None, optional): Destination path for the output JSON file. Defaults to the same location as <code>csv_path</code> with a <code>.json</code> extension.</li>
+<li><code>indent</code> (int, optional): Number of spaces used to indent the JSON output. Defaults to 2.</li>
+</ul>
+<h1>Returns</h1>
+<p>The function returns the resolved path to the written JSON file.</p>
+<h1>Raises</h1>
+<ul>
+<li><code>FileNotFoundError</code>: If <code>csv_path</code> does not exist.</li>
+</ul>
+<h1>Examples</h1>
+<pre><code class="language-python">from csv_to_json import csv_to_json
+
+# Convert a CSV file to JSON
+csv_to_json(&quot;data/input.csv&quot;, &quot;data/output.json&quot;)
+
+# Convert a CSV file to JSON with custom indentation
+csv_to_json(&quot;data/input.csv&quot;, &quot;data/output.json&quot;, indent=4)
+</code></pre>
+<h1>Notes</h1>
+<ul>
+<li>The function assumes that the CSV file has a valid header row, which will be used as the keys for the JSON objects.</li>
+<li>If <code>json_path</code> is not provided, the function will create the JSON file in the same location as the CSV file, using the same base name but with a <code>.json</code> extension.</li>
+<li>The function uses the <code>csv.DictReader</code> class to read the CSV file, which means that the column names in the CSV file must be valid Python identifiers.</li>
+</ul></div>
+      <h3 class="section-label">Critic</h3>
+      
+      <div class="critic-output">
+        <h3>Improvements</h3>
+        <p>1. Missing return type specification: The Returns section should explicitly state 'Path' as the return type. 2. The third Note is incorrect: csv.DictReader does NOT require column names to be valid Python identifiers — it accepts any string as a column header. This is a factual error. 3. Missing edge case: The documentation should mention what happens with an empty CSV file (creates an empty JSON array). 4. Missing edge case: Should note behavior when CSV has no header row or malformed structure. 5. The examples are not fully runnable — they assume the existence of files and directories that may not exist. A truly runnable example would show creating a test CSV first or use with_suffix behavior. 6. The first Note about 'valid header row' is vague and could be more specific about what happens if headers are missing or duplicated. 7. Could improve navigability by combining the two similar examples or showing the default json_path behavior more clearly.</p>
+        <h3>Completeness</h3>
+        <p>The documentation covers the function signature including all three parameters with names, types, and descriptions. It documents the return value (though missing explicit type in Returns section). It lists the FileNotFoundError exception with its condition. It includes code examples showing basic usage and the indent parameter. However, it contains a factual error about Python identifiers, lacks discussion of edge cases like empty CSV files, and the examples could be more self-contained. The module docstring is mentioned in Overview but not explicitly documented as a separate element.</p>
+        <h3>Accuracy</h3>
+        <p>The documentation contains one significant factual error: the claim that 'column names in the CSV file must be valid Python identifiers' is false. csv.DictReader accepts any string as a column header and uses it as a dictionary key. Dictionary keys in Python can be any string, not just valid identifiers. All other technical statements appear correct: the function does convert CSV rows to JSON objects, uses headers as keys, raises FileNotFoundError when the file doesn't exist, defaults json_path to same location with .json extension, and returns the resolved Path.</p>
+        <h3>Navigability</h3>
+        <p>The documentation follows a logical structure with clear section headings (Overview, Usage, Parameters, Returns, Raises, Examples, Notes) that match the writer's instructions. Headings create a hierarchy that allows readers to jump to specific information. Parameter names and types are formatted with backticks for easy scanning. The Examples section provides multiple scenarios. However, the Notes section mixes several distinct concerns (header assumption, default path behavior, identifier requirement) that could be better organized. The most critical information (what the function does, basic usage) appears first, which is good.</p>
+        <h3>Overall feedback</h3>
+        <p>This documentation provides good coverage of the function's basic contract including parameters, return value, and exceptions. The structure is clear and easy to navigate. However, it contains one significant factual error about Python identifier requirements that must be corrected. The documentation would benefit from more thorough discussion of edge cases (empty files, missing headers) and more self-contained runnable examples. The completeness and navigability are strong, but the accuracy issue and missing edge case details prevent a higher score.</p>
+      </div>
+    </div>
+    <div class="col">
+      <h2 class="version-heading">V3</h2>
+      
+      <div class="score-card">
+        <div class="score-big">8<span class="score-denom">/10</span></div>
+        <table class="score-table">
+          <tr><td>Completeness</td><td class="score-val">7/10</td></tr>
+          <tr><td>Accuracy</td>    <td class="score-val">9/10</td></tr>
+          <tr><td>Navigability</td><td class="score-val">8/10</td></tr>
+        </table>
+      </div>
+      <h3 class="section-label">Documentation</h3>
+      <div class="doc-output"><h2>Overview</h2>
+<p>This Python script provides a function <code>csv_to_json()</code> that reads a CSV file and writes its contents to a JSON file. Each row in the CSV file becomes an object in a top-level JSON array, with the column headers used as keys.</p>
+<h2>Usage</h2>
+<p>To use this function, import it from the script:</p>
+<pre><code class="language-python">from csv_to_json import csv_to_json
+</code></pre>
+<p>Then, call the function with the necessary arguments:</p>
+<pre><code class="language-python">json_path = csv_to_json(&quot;path/to/input.csv&quot;, &quot;path/to/output.json&quot;, indent=4)
+print(f&quot;JSON file written to: {json_path}&quot;)
+</code></pre>
+<h2>Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>csv_path</code></td>
+<td><code>str</code> or <code>pathlib.Path</code></td>
+<td>N/A</td>
+<td>Path to the source CSV file.</td>
+</tr>
+<tr>
+<td><code>json_path</code></td>
+<td><code>str</code>, <code>pathlib.Path</code>, or <code>None</code></td>
+<td><code>None</code></td>
+<td>Destination path for the output JSON file. Defaults to the same location as <code>csv_path</code> with a <code>.json</code> extension.</td>
+</tr>
+<tr>
+<td><code>indent</code></td>
+<td><code>int</code></td>
+<td><code>2</code></td>
+<td>Number of spaces used to indent the JSON output.</td>
+</tr>
+</tbody>
+</table>
+<h2>Returns</h2>
+<p>The function returns the resolved path to the written JSON file.</p>
+<h2>Raises</h2>
+<ul>
+<li><code>FileNotFoundError</code>: If the <code>csv_path</code> does not exist.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-python">from csv_to_json import csv_to_json
+
+# Convert a CSV file to JSON
+json_path = csv_to_json(&quot;data/input.csv&quot;, &quot;data/output.json&quot;, indent=4)
+print(f&quot;JSON file written to: {json_path}&quot;)
+</code></pre>
+<h2>Notes</h2>
+<ul>
+<li>This function assumes that the CSV file has a header row, which is used to create the keys in the JSON objects.</li>
+<li>If <code>json_path</code> is not provided, the function will create the JSON file in the same location as the CSV file, with the same base name and a <code>.json</code> extension.</li>
+</ul></div>
+      <h3 class="section-label">Critic</h3>
+      
+      <div class="critic-output">
+        <h3>Improvements</h3>
+        <p>1. The Returns section is too vague — it should specify the return type as `pathlib.Path` and clarify that it is the *resolved* (absolute) path to the written JSON file. 2. The documentation does not mention what happens when the CSV file is empty or has no rows (only a header row) — the code will produce an empty JSON array `[]`, which is an important edge case. 3. The documentation does not mention encoding assumptions — the source uses UTF-8 encoding for both reading and writing, which is a detail users may need to know if their CSV files use different encodings. 4. The Examples section shows only one example, and it is nearly identical to the Usage section — a more valuable example would demonstrate the default behaviour (when `json_path` is `None`) to show how the function constructs the output path automatically. 5. The Notes section mentions that the function assumes a header row, but does not explain what happens if the CSV file has no header row or is malformed — `csv.DictReader` will treat the first row as headers, which could lead to unexpected results. 6. The documentation does not mention that the function creates the JSON file even if the parent directory does not exist (it will raise an error), which is a potential gotcha. 7. The function writes the entire CSV into memory as a list before serializing to JSON — for very large CSV files, this could be a memory concern, which is worth noting. 8. The documentation does not specify the JSON structure explicitly — it should clarify that the output is a JSON array of objects, where each object corresponds to one CSV row with column headers as keys. 9. The Raises section is incomplete — it does not mention other exceptions that could be raised, such as `PermissionError` if the output path is not writable, or `OSError` for other file system issues. 10. The Parameters table lists the type for `json_path` as 'str, pathlib.Path, or None', but the type hint in the source is `str | Path | None`, so the table should reflect this more precisely (though the meaning is the same, consistency with the source is better). 11. The Returns section does not specify the return type explicitly in the format 'Type: description' — it should state `pathlib.Path` explicitly.</p>
+        <h3>Completeness</h3>
+        <p>The documentation covers the public function `csv_to_json` and all three parameters (`csv_path`, `json_path`, `indent`). It includes a Parameters table with names, types, and descriptions. It documents the return value, though imprecisely. It lists one exception (`FileNotFoundError`) but omits others that can be raised (e.g., `PermissionError`, `OSError`). It includes one runnable code example, but the example does not demonstrate the default behaviour when `json_path` is `None`. The documentation does not mention important edge cases such as empty CSV files, missing parent directories for the output path, or memory usage for large files. The module-level docstring is present in the source but is not reflected in the Overview section. Overall, the documentation is mostly complete but has several notable gaps.</p>
+        <h3>Accuracy</h3>
+        <p>All statements in the documentation are technically correct relative to the source code. The parameter types, default values, and descriptions are accurate. The function does read a CSV and write JSON as described. The exception `FileNotFoundError` is correctly documented. The note about the CSV header row is accurate. The usage and examples are correct and would execute without error. However, the Returns section is imprecise (does not specify `pathlib.Path` as the type), and the documentation omits some exceptions and edge cases, but what is stated is not inaccurate.</p>
+        <h3>Navigability</h3>
+        <p>The documentation follows a clear, logical structure with well-defined sections (Overview, Usage, Parameters, Returns, Raises, Examples, Notes). The heading hierarchy is flat (all `##`), which is appropriate for a single-function module. The Parameters section uses a table, which aids scanning. The most important information (what the function does, how to use it) appears first. The Examples section is near the end, which is conventional. However, the Usage and Examples sections are nearly identical, which is redundant and does not add value. A reader can easily find parameter details, return information, and exceptions without reading everything. The structure is effective for a simple module.</p>
+        <h3>Overall feedback</h3>
+        <p>This documentation is well-structured, accurate, and covers the main function and its parameters. However, it falls short of the absolute standard by omitting several edge cases (empty CSV files, missing parent directories, memory usage for large files), additional exceptions that can be raised (PermissionError, OSError), and by not providing a second example that demonstrates the default behaviour when `json_path` is `None`. The Returns section should specify the return type (`pathlib.Path`) more explicitly. With these improvements, the documentation would meet the highest standard.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
